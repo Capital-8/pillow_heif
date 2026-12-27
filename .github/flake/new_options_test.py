@@ -1,10 +1,8 @@
 # ruff: noqa
 import os
-import sys
 from concurrent.futures import ThreadPoolExecutor
 from functools import partial
 from io import SEEK_END, BytesIO
-from platform import machine
 from time import perf_counter, process_time
 from unittest import mock
 
@@ -117,7 +115,6 @@ def test_quality_option(save_format):
 
 @pytest.mark.skipif(os.cpu_count() < 2, reason="Requires at least a processor with two cores.")
 @pytest.mark.skipif(os.getenv("TEST_DECODE_THREADS", "1") == "0", reason="TEST_DECODE_THREADS set to `0`")
-@pytest.mark.skipif(machine() in ("arm64", "aarch64") and sys.platform.lower() == "linux", reason="skip emulator")
 def test_decode_threads():
     def cores_used(threads, images=1):
         options.DECODE_THREADS = threads
@@ -138,8 +135,8 @@ def test_decode_threads():
             if attempt >= 2 and two_threads > limit:
                 break
         else:
-            if max(cores_used(1, images=2) for _ in range(5)) < limit:
-                pytest.skip("No free processor cores.")
+            if max(cores_used(1, images=2) for _ in range(5)) < 1.5:
+                pytest.skip("Not enough free processor cores.")
         assert one_thread < limit < two_threads
     finally:
         options.DECODE_THREADS = 4

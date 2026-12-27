@@ -38,13 +38,12 @@ LOADS = {
 }
 TESTED = {"old": old_options_test.test_decode_threads, "new": new_options_test.test_decode_threads}
 THREADS = {"works": lambda n: n, "always 1 thread": lambda n: 1, "option ignored": lambda n: 4}
-PLAN = [("old", "works")] * 5 + [("new", "works")] * 5
-PLAN += [(name, broken) for broken in ("always 1 thread", "option ignored") for name in ("old", "old", "new")]
+PLAN = [("new", "works")] * 5 + [("new", "always 1 thread"), ("new", "option ignored")] * 2 + [("old", "works")]
 load_file = _pillow_heif.load_file
 
 
 def main():
-    load, seconds, out = sys.argv[1], float(sys.argv[2]), sys.argv[3]
+    load, seconds = sys.argv[1], float(sys.argv[2])
     code, count = LOADS[load]
     results, slowest = Counter(), Counter()
     burners = [subprocess.Popen([sys.executable, "-c", code]) for _ in range(count)]
@@ -80,11 +79,9 @@ def main():
         "slowest": slowest,
     }
     info["python"] = f"{platform.python_implementation()} {platform.python_version()}"
-    Path(out).write_text(json.dumps(info, indent=1))
+    OUT.write_text(json.dumps(info, indent=1))
     print(json.dumps(info, indent=1))
 
 
 if __name__ == "__main__":
-    out = Path(sys.argv[3]).resolve()
-    sys.argv[3] = str(out)
     main()
