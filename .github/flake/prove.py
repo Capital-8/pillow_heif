@@ -12,6 +12,7 @@ from collections import Counter
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+OUT = Path(sys.argv[3]).resolve()
 TESTS = Path(os.environ.get("TESTS_DIR", HERE.parents[1] / "tests"))
 sys.path[:0] = [str(HERE), str(TESTS)]
 
